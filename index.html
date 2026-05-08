@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SkyLink Ops – Flight Admin Panel</title>
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --sky-primary: #0d6efd;
+        --sky-accent: #0dcaf0;
+        --sky-success: #198754;
+        --sky-warning: #ffc107;
+        --sky-danger: #dc3545;
+        --sidebar-width: 260px;
+        --sky-dark: #0a1128;
+        --sky-darker: #060b1c;
+        --sky-soft-bg: #f4f7fc;
+      }
+
+      body {
+        background: var(--sky-soft-bg);
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* ── SIDEBAR ──────────────────────────── */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--sidebar-width);
+        height: 100vh;
+        background: linear-gradient(
+          180deg,
+          #0a1128 0%,
+          #0e1a3a 40%,
+          #0c1529 70%,
+          #0a1128 100%
+        );
+        z-index: 1040;
+        overflow-y: auto;
+        transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 6px 0 30px rgba(0, 0, 0, 0.45);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .sidebar .brand {
+        padding: 1.8rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .sidebar .brand .logo-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #0dcaf0, #0d6efd);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        color: #fff;
+        flex-shrink: 0;
+        box-shadow: 0 8px 24px rgba(13, 202, 240, 0.35);
+        animation: logoGlow 3s ease-in-out infinite;
+      }
+
+      @keyframes logoGlow {
+        0%,
+        100% {
+          box-shadow: 0 8px 24px rgba(13, 202, 240, 0.35);
+        }
+        50% {
+          box-shadow:
+            0 10px 36px rgba(13, 202, 240, 0.7),
+            0 0 0 10px rgba(13, 202, 240, 0.08);
+        }
+      }
+
+      .sidebar .brand .brand-text {
+        color: #e8f0fe;
+        font-weight: 700;
+        font-size: 1.3rem;
+        letter-spacing: 0.5px;
+      }
+      .sidebar .brand .brand-text small {
+        display: block;
+        color: #0dcaf0;
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-weight: 400;
+      }
+
+      .sidebar .nav-section-title {
+        color: rgba(255, 255, 255, 0.35);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 2.5px;
+        padding: 1.4rem 1.5rem 0.5rem;
+        font-weight: 600;
+      }
+
+      .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+        padding: 0.75rem 1.5rem;
+        margin: 0.2rem 0.8rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .sidebar .nav-link i {
+        font-size: 1.2rem;
+        width: 22px;
+        text-align: center;
+        transition: transform 0.3s;
+      }
+
+      .sidebar .nav-link:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.06);
+        transform: translateX(8px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      }
+      .sidebar .nav-link:hover i {
+        transform: rotate(-5deg) scale(1.15);
+        color: #0dcaf0;
+      }
+
+      .sidebar .nav-link.active {
+        color: #fff;
+        background: linear-gradient(
+          90deg,
+          rgba(13, 110, 253, 0.45),
+          rgba(13, 202, 240, 0.2)
+        );
+        font-weight: 600;
+        box-shadow: 0 4px 20px rgba(13, 110, 253, 0.25);
+        border-left: 3px solid #0dcaf0;
+      }
+
+      .badge-pulse {
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(13, 202, 240, 0.7);
+        }
+        50% {
+          box-shadow: 0 0 0 10px rgba(13, 202, 240, 0);
+        }
+      }
+
+      /* ── MAIN CONTENT ────────────────────── */
+      .main-content {
+        margin-left: var(--sidebar-width);
+        min-height: 100vh;
+        transition: margin 0.35s ease;
+      }
+
+      .top-navbar {
+        background: #fff;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 0.8rem 2rem;
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.03);
+      }
+
+      .stat-card {
+        border: none;
+        border-radius: 20px;
+        transition: all 0.35s ease;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+      }
+      .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+      .stat-card .icon-box {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        transition: 0.3s;
+      }
+      .stat-card:hover .icon-box {
+        transform: scale(1.1) rotate(3deg);
+      }
+
+      .flight-table {
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+      }
+      .flight-table thead th {
+        background: #f1f5f9;
+        border-bottom: none;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #475569;
+        padding: 1rem 1.2rem;
+      }
+      .flight-table tbody tr {
+        transition: all 0.25s;
+        border-left: 4px solid transparent;
+      }
+      .flight-table tbody tr:hover {
+        background: #f8fafc;
+        border-left: 4px solid #0dcaf0;
+        transform: scale(1.005);
+      }
+
+      .status-badge {
+        border-radius: 50px;
+        padding: 0.3em 0.9em;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      .map-placeholder {
+        background: linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 100%);
+        border-radius: 20px;
+        min-height: 250px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-size: 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+        animation: fadeSlideIn 0.4s ease;
+      }
+      @keyframes fadeSlideIn {
+        0% {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* mobile */
+      @media (max-width: 992px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+        .sidebar.show {
+          transform: translateX(0);
+        }
+        .main-content {
+          margin-left: 0;
+        }
+        .mobile-overlay {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.6);
+          z-index: 1035;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.3s;
+        }
+        .mobile-overlay.show {
+          opacity: 1;
+          pointer-events: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Mobile overlay -->
+    <div
+      class="mobile-overlay"
+      id="mobileOverlay"
+      onclick="toggleSidebar()"
+    ></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo-icon"><i class="bi bi-airplane-engines-fill"></i></div>
+        <div class="brand-text">
+          SkyLink Ops
+          <small>Flight Admin</small>
+        </div>
+      </div>
+      <div class="nav-section-title">Main Menu</div>
+      <nav class="nav flex-column">
+        <div class="nav-link active" data-page="dashboard">
+          <i class="bi bi-speedometer2"></i> Dashboard
+          <span class="badge bg-info text-dark ms-auto rounded-pill badge-pulse"
+            >5</span
+          >
+        </div>
+        <div class="nav-link" data-page="flights">
+          <i class="bi bi-airplane-fill"></i> Flights
+          <span class="badge bg-info text-dark ms-auto rounded-pill">148</span>
+        </div>
+        <div class="nav-link" data-page="bookings">
+          <i class="bi bi-ticket-perforated-fill"></i> Bookings
+        </div>
+        <div class="nav-link" data-page="passengers">
+          <i class="bi bi-people-fill"></i> Passengers
+        </div>
+        <div class="nav-link" data-page="crew">
+          <i class="bi bi-person-badge-fill"></i> Crew
+        </div>
+      </nav>
+      <div class="nav-section-title">Operations</div>
+      <nav class="nav flex-column">
+        <div class="nav-link" data-page="revenue">
+          <i class="bi bi-cash-stack"></i> Revenue
+        </div>
+        <div class="nav-link" data-page="map">
+          <i class="bi bi-globe-americas"></i> Live Map
+        </div>
+        <div class="nav-link" data-page="settings">
+          <i class="bi bi-gear-fill"></i> Settings
+        </div>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content" id="mainContent">
+      <!-- Top Navbar -->
+      <nav
+        class="top-navbar d-flex align-items-center justify-content-between flex-wrap gap-3"
+      >
+        <div class="d-flex align-items-center gap-3">
+          <button
+            class="btn btn-outline-secondary d-lg-none rounded-3"
+            onclick="toggleSidebar()"
+          >
+            <i class="bi bi-list fs-4"></i>
+          </button>
+          <h5 class="fw-bold mb-0">
+            <i class="bi bi-cloud-sun text-info me-2"></i>Operations Center
+          </h5>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div class="input-group" style="max-width: 300px">
+            <span
+              class="input-group-text bg-white border-end-0 rounded-start-pill"
+              ><i class="bi bi-search"></i
+            ></span>
+            <input
+              type="text"
+              class="form-control border-start-0 rounded-end-pill"
+              placeholder="Search flights..."
+            />
+          </div>
+          <div class="position-relative">
+            <i class="bi bi-bell-fill fs-5 text-secondary"></i>
+            <span
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style="font-size: 0.6rem"
+              >3</span
+            >
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <div
+              class="rounded-circle bg-info d-flex align-items-center justify-content-center text-white fw-bold"
+              style="width: 38px; height: 38px; font-size: 0.8rem"
+            >
+              AK
+            </div>
+            <span class="fw-semibold d-none d-md-inline">Captain A. Khan</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Container for pages -->
+      <div class="container-fluid p-4">
+        <!-- ── DASHBOARD PAGE ── -->
+        <div class="page active" id="page-dashboard">
+          <div class="row g-4 mb-4">
+            <div class="col-xl-3 col-md-6">
+              <div class="card stat-card p-3 bg-white">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="icon-box bg-primary-subtle text-primary">
+                    <i class="bi bi-airplane-engines-fill"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted fw-semibold">Active Flights</small>
+                    <h3 class="fw-bold mb-0">38</h3>
+                    <small class="text-success"
+                      ><i class="bi bi-arrow-up-short"></i> 4 than
+                      yesterday</small
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+              <div class="card stat-card p-3 bg-white">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="icon-box bg-success-subtle text-success">
+                    <i class="bi bi-people-fill"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted fw-semibold"
+                      >Passengers Today</small
+                    >
+                    <h3 class="fw-bold mb-0">12,847</h3>
+                    <small class="text-success"
+                      ><i class="bi bi-arrow-up-short"></i> 8.2%</small
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+              <div class="card stat-card p-3 bg-white">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="icon-box bg-warning-subtle text-warning">
+                    <i class="bi bi-clock-fill"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted fw-semibold"
+                      >On-Time Performance</small
+                    >
+                    <h3 class="fw-bold mb-0">92%</h3>
+                    <div class="progress mt-1" style="height: 6px">
+                      <div
+                        class="progress-bar bg-warning"
+                        style="width: 92%"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+              <div class="card stat-card p-3 bg-white">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="icon-box bg-info-subtle text-info">
+                    <i class="bi bi-currency-rupee"></i>
+                  </div>
+                  <div>
+                    <small class="text-muted fw-semibold">Revenue Today</small>
+                    <h3 class="fw-bold mb-0">₹4.8Cr</h3>
+                    <small class="text-success"
+                      ><i class="bi bi-arrow-up-short"></i> 12.5%</small
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Recent Flights Table -->
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card border-0 flight-table">
+                <div
+                  class="card-header bg-white border-0 d-flex justify-content-between align-items-center px-4 pt-3"
+                >
+                  <h6 class="fw-bold mb-0">
+                    <i class="bi bi-list-ul text-info me-2"></i>Recent Flights
+                  </h6>
+                  <button class="btn btn-sm btn-outline-info rounded-pill px-3">
+                    View All
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Flight No</th>
+                        <th>Route</th>
+                        <th>Dep</th>
+                        <th>Arr</th>
+                        <th>Status</th>
+                        <th>Gate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="fw-bold">6E-203</span></td>
+                        <td>DEL → BOM</td>
+                        <td>08:30</td>
+                        <td>10:45</td>
+                        <td>
+                          <span class="status-badge bg-success text-white"
+                            >On Time</span
+                          >
+                        </td>
+                        <td>A12</td>
+                      </tr>
+                      <tr>
+                        <td><span class="fw-bold">AI-881</span></td>
+                        <td>MAA → DEL</td>
+                        <td>09:15</td>
+                        <td>12:05</td>
+                        <td>
+                          <span class="status-badge bg-warning text-dark"
+                            >Boarding</span
+                          >
+                        </td>
+                        <td>B5</td>
+                      </tr>
+                      <tr>
+                        <td><span class="fw-bold">UK-745</span></td>
+                        <td>BLR → HYD</td>
+                        <td>10:00</td>
+                        <td>11:20</td>
+                        <td>
+                          <span class="status-badge bg-info text-white"
+                            >Scheduled</span
+                          >
+                        </td>
+                        <td>C8</td>
+                      </tr>
+                      <tr>
+                        <td><span class="fw-bold">SG-112</span></td>
+                        <td>CCU → DEL</td>
+                        <td>10:30</td>
+                        <td>12:50</td>
+                        <td>
+                          <span class="status-badge bg-danger text-white"
+                            >Delayed</span
+                          >
+                        </td>
+                        <td>D2</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <h6 class="fw-bold">
+                  <i class="bi bi-broadcast text-info me-2"></i>Live Alerts
+                </h6>
+                <ul class="list-unstyled mt-3">
+                  <li
+                    class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3 bg-light"
+                  >
+                    <span class="badge bg-danger rounded-pill">!</span> 6E-203
+                    gate change to A14
+                  </li>
+                  <li
+                    class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3 bg-light"
+                  >
+                    <span class="badge bg-warning rounded-pill">⚠</span> AI-881
+                    delayed 25min
+                  </li>
+                  <li
+                    class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3 bg-light"
+                  >
+                    <span class="badge bg-info rounded-pill">i</span> New crew
+                    assigned UK-745
+                  </li>
+                  <li
+                    class="d-flex align-items-center gap-2 p-2 rounded-3 bg-light"
+                  >
+                    <span class="badge bg-success rounded-pill">✓</span> Runway
+                    27R operational
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── FLIGHTS PAGE ── -->
+        <div class="page" id="page-flights">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold">
+              <i class="bi bi-airplane-fill text-info me-2"></i>Flight Schedule
+            </h4>
+            <button class="btn btn-info text-white rounded-pill px-4">
+              <i class="bi bi-plus-lg me-1"></i> Add Flight
+            </button>
+          </div>
+          <div class="card border-0 flight-table">
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead>
+                  <tr>
+                    <th>Flight</th>
+                    <th>Airline</th>
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Dep Time</th>
+                    <th>Arr Time</th>
+                    <th>Status</th>
+                    <th>Aircraft</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>6E-204</td>
+                    <td>IndiGo</td>
+                    <td>DEL</td>
+                    <td>BOM</td>
+                    <td>06:00</td>
+                    <td>08:10</td>
+                    <td>
+                      <span class="status-badge bg-success">On Time</span>
+                    </td>
+                    <td>A320neo</td>
+                  </tr>
+                  <tr>
+                    <td>AI-805</td>
+                    <td>Air India</td>
+                    <td>DEL</td>
+                    <td>JFK</td>
+                    <td>02:30</td>
+                    <td>07:45</td>
+                    <td><span class="status-badge bg-info">En Route</span></td>
+                    <td>B777</td>
+                  </tr>
+                  <tr>
+                    <td>UK-810</td>
+                    <td>Vistara</td>
+                    <td>BOM</td>
+                    <td>LHR</td>
+                    <td>13:00</td>
+                    <td>17:30</td>
+                    <td>
+                      <span class="status-badge bg-warning text-dark"
+                        >Boarding</span
+                      >
+                    </td>
+                    <td>B787</td>
+                  </tr>
+                  <tr>
+                    <td>SG-901</td>
+                    <td>SpiceJet</td>
+                    <td>BLR</td>
+                    <td>DEL</td>
+                    <td>11:20</td>
+                    <td>14:10</td>
+                    <td><span class="status-badge bg-danger">Delayed</span></td>
+                    <td>B737</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── BOOKINGS PAGE ── -->
+        <div class="page" id="page-bookings">
+          <h4 class="fw-bold mb-4">
+            <i class="bi bi-ticket-perforated-fill text-info me-2"></i>Recent
+            Bookings
+          </h4>
+          <div class="card border-0 flight-table">
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead>
+                  <tr>
+                    <th>PNR</th>
+                    <th>Passenger</th>
+                    <th>Flight</th>
+                    <th>Route</th>
+                    <th>Date</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>PNR8472</td>
+                    <td>Amit Sharma</td>
+                    <td>6E-203</td>
+                    <td>DEL-BOM</td>
+                    <td>15 Oct</td>
+                    <td>Economy</td>
+                    <td>
+                      <span class="status-badge bg-success">Confirmed</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>PNR3910</td>
+                    <td>Priya Mehta</td>
+                    <td>AI-881</td>
+                    <td>MAA-DEL</td>
+                    <td>16 Oct</td>
+                    <td>Business</td>
+                    <td>
+                      <span class="status-badge bg-warning text-dark"
+                        >Waitlist</span
+                      >
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>PNR6652</td>
+                    <td>Rajesh Kumar</td>
+                    <td>UK-745</td>
+                    <td>BLR-HYD</td>
+                    <td>17 Oct</td>
+                    <td>First</td>
+                    <td>
+                      <span class="status-badge bg-info">Checked-in</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PASSENGERS PAGE ── -->
+        <div class="page" id="page-passengers">
+          <h4 class="fw-bold mb-4">
+            <i class="bi bi-people-fill text-info me-2"></i>Passenger Manifest
+          </h4>
+          <div class="card border-0 flight-table">
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Flight</th>
+                    <th>Seat</th>
+                    <th>Meal</th>
+                    <th>Baggage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>P-101</td>
+                    <td>Rohit Singh</td>
+                    <td>6E-203</td>
+                    <td>12A</td>
+                    <td>Veg</td>
+                    <td>15kg</td>
+                  </tr>
+                  <tr>
+                    <td>P-205</td>
+                    <td>Ananya Das</td>
+                    <td>AI-881</td>
+                    <td>3F</td>
+                    <td>Non-Veg</td>
+                    <td>23kg</td>
+                  </tr>
+                  <tr>
+                    <td>P-318</td>
+                    <td>Suresh Patel</td>
+                    <td>UK-745</td>
+                    <td>8C</td>
+                    <td>Jain</td>
+                    <td>18kg</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CREW PAGE ── -->
+        <div class="page" id="page-crew">
+          <h4 class="fw-bold mb-4">
+            <i class="bi bi-person-badge-fill text-info me-2"></i>Crew Roster
+          </h4>
+          <div class="card border-0 flight-table">
+            <div class="table-responsive">
+              <table class="table mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Flight</th>
+                    <th>Base</th>
+                    <th>Hours</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>C-01</td>
+                    <td>Capt. Arjun Mehta</td>
+                    <td>Captain</td>
+                    <td>AI-881</td>
+                    <td>DEL</td>
+                    <td>850</td>
+                  </tr>
+                  <tr>
+                    <td>C-02</td>
+                    <td>F.O. Priya Sharma</td>
+                    <td>First Officer</td>
+                    <td>6E-203</td>
+                    <td>BOM</td>
+                    <td>620</td>
+                  </tr>
+                  <tr>
+                    <td>C-03</td>
+                    <td>Lead FA Neha Gupta</td>
+                    <td>Cabin Crew</td>
+                    <td>UK-745</td>
+                    <td>BLR</td>
+                    <td>1200</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── REVENUE PAGE ── -->
+        <div class="page" id="page-revenue">
+          <h4 class="fw-bold mb-4">
+            <i class="bi bi-cash-stack text-info me-2"></i>Revenue Overview
+          </h4>
+          <div class="row g-4">
+            <div class="col-md-4">
+              <div class="card stat-card p-3 bg-white">
+                <small>TODAY</small>
+                <h3>₹4.8Cr</h3>
+                <div class="progress mt-2" style="height: 8px">
+                  <div class="progress-bar bg-success" style="width: 85%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card stat-card p-3 bg-white">
+                <small>THIS WEEK</small>
+                <h3>₹28.2Cr</h3>
+                <div class="progress mt-2">
+                  <div class="progress-bar bg-info" style="width: 72%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card stat-card p-3 bg-white">
+                <small>THIS MONTH</small>
+                <h3>₹112Cr</h3>
+                <div class="progress mt-2">
+                  <div class="progress-bar bg-primary" style="width: 91%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MAP PAGE ── -->
+        <div class="page" id="page-map">
+          <h4 class="fw-bold mb-4">
+            <i class="bi bi-globe-americas text-info me-2"></i>Live Flight
+            Tracking
+          </h4>
+          <div class="map-placeholder">
+            <div class="text-center">
+              <i class="bi bi-geo-alt-fill text-info display-1"></i>
+              <p class="mt-3 fw-semibold">
+                Real‑time map integration (API key required)
+              </p>
+              <button class="btn btn-outline-info rounded-pill">
+                Connect FlightRadar24 / ADS-B
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SETTINGS PAGE ── -->
+        <div class="page" id="page-settings">
+          <h4 class="fw-bold mb-4">
+            <i class="bi bi-gear-fill text-info me-2"></i>Settings
+          </h4>
+          <div class="card border-0 p-4 shadow-sm rounded-4">
+            <div class="mb-3">
+              <label class="fw-semibold">Airport Hub</label>
+              <select class="form-select">
+                <option>Indira Gandhi International (DEL)</option>
+                <option>Chhatrapati Shivaji (BOM)</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="fw-semibold">Notifications</label>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" checked /><label
+                  class="form-check-label"
+                  >Delay alerts</label
+                >
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" /><label
+                  class="form-check-label"
+                  >Gate change alerts</label
+                >
+              </div>
+            </div>
+            <button class="btn btn-info text-white rounded-pill px-4">
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- /container-fluid -->
+    </div>
+    <!-- /main-content -->
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Sidebar toggle
+      function toggleSidebar() {
+        document.getElementById("sidebar").classList.toggle("show");
+        document.getElementById("mobileOverlay").classList.toggle("show");
+      }
+
+      // Page switching
+      const navLinks = document.querySelectorAll(".nav-link[data-page]");
+      const pages = document.querySelectorAll(".page");
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", function () {
+          const pageId = this.getAttribute("data-page");
+          // Remove active from all nav links
+          navLinks.forEach((l) => l.classList.remove("active"));
+          this.classList.add("active");
+          // Hide all pages
+          pages.forEach((p) => p.classList.remove("active"));
+          // Show target
+          document.getElementById("page-" + pageId).classList.add("active");
+          // Close mobile sidebar
+          if (window.innerWidth < 992) toggleSidebar();
+        });
+      });
+
+      // Tooltips init
+      var tooltipTriggerList = [].slice.call(
+        document.querySelectorAll('[data-bs-toggle="tooltip"]'),
+      );
+      tooltipTriggerList.map(function (el) {
+        return new bootstrap.Tooltip(el);
+      });
+    </script>
+  </body>
+</html>
